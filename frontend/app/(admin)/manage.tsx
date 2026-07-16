@@ -19,8 +19,9 @@ import { api } from "@/src/api";
 import { colors, radius, spacing } from "@/src/theme";
 import { Screen, ScreenHeader, HeaderIconButton } from "@/src/components/screen";
 import { Card, EmptyState } from "@/src/components/ui";
+import { PdfPicker } from "@/src/components/pdf-picker";
 
-type FieldDef = { key: string; label: string; type?: "text" | "number" | "textarea"; placeholder?: string };
+type FieldDef = { key: string; label: string; type?: "text" | "number" | "textarea" | "pdf"; placeholder?: string };
 
 type EntityCfg = {
   title: string;
@@ -104,7 +105,7 @@ const configs: Record<string, EntityCfg> = {
       { key: "title", label: "Title" },
       { key: "subject", label: "Subject" },
       { key: "description", label: "Description", type: "textarea" },
-      { key: "pdf_base64", label: "PDF (base64)", type: "textarea", placeholder: "Paste base64 encoded PDF" },
+      { key: "pdf_base64", label: "PDF File", type: "pdf" },
     ],
     list: () => api.listNotes() as any,
     create: (b) => api.createNote(b),
@@ -299,17 +300,25 @@ export default function ManageScreen() {
               {cfg.fields.map((f) => (
                 <View key={f.key} style={{ marginTop: spacing.md }}>
                   <Text style={styles.label}>{f.label}</Text>
-                  <TextInput
-                    testID={`field-${f.key}`}
-                    placeholder={f.placeholder || f.label}
-                    placeholderTextColor={colors.muted}
-                    value={form[f.key] || ""}
-                    onChangeText={(v) => setForm({ ...form, [f.key]: v })}
-                    keyboardType={f.type === "number" ? "numeric" : "default"}
-                    multiline={f.type === "textarea"}
-                    style={[styles.input, f.type === "textarea" && { height: 90, textAlignVertical: "top" }]}
-                    autoCapitalize={f.key === "email" || f.key === "student_id" ? "none" : "sentences"}
-                  />
+                  {f.type === "pdf" ? (
+                    <PdfPicker
+                      testID={`field-${f.key}`}
+                      value={form[f.key] || ""}
+                      onChange={(b64) => setForm({ ...form, [f.key]: b64 })}
+                    />
+                  ) : (
+                    <TextInput
+                      testID={`field-${f.key}`}
+                      placeholder={f.placeholder || f.label}
+                      placeholderTextColor={colors.muted}
+                      value={form[f.key] || ""}
+                      onChangeText={(v) => setForm({ ...form, [f.key]: v })}
+                      keyboardType={f.type === "number" ? "numeric" : "default"}
+                      multiline={f.type === "textarea"}
+                      style={[styles.input, f.type === "textarea" && { height: 90, textAlignVertical: "top" }]}
+                      autoCapitalize={f.key === "email" || f.key === "student_id" ? "none" : "sentences"}
+                    />
+                  )}
                 </View>
               ))}
               {err && <Text style={styles.err}>{err}</Text>}
