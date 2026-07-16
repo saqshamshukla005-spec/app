@@ -36,7 +36,7 @@ export default function LoginScreen() {
       const t = await getToken();
       const r = await getRole();
       if (t && r) {
-        router.replace(r === "admin" ? "/(admin)" : "/(student)");
+        router.replace(r === "admin" ? "/(admin)" : r === "cr" ? "/(cr)" : "/(student)");
       } else {
         setBootLoading(false);
       }
@@ -44,8 +44,12 @@ export default function LoginScreen() {
   }, [router]);
 
   const handleLogin = async () => {
-    if (!id.trim() || !password.trim()) {
-      setError("Please enter both fields");
+    if (!id.trim()) {
+      setError("Please enter your ID");
+      return;
+    }
+    if (role === "admin" && !password.trim()) {
+      setError("Please enter your password");
       return;
     }
     setError(null);
@@ -54,10 +58,12 @@ export default function LoginScreen() {
     try {
       const resp: any =
         role === "student"
-          ? await api.loginStudent(id.trim(), password)
+          ? await api.loginStudent(id.trim(), "")
           : await api.loginAdmin(id.trim(), password);
       await saveSession(resp.access_token, resp.role, resp.user);
-      router.replace(resp.role === "admin" ? "/(admin)" : "/(student)");
+      if (resp.role === "admin") router.replace("/(admin)");
+      else if (resp.role === "cr") router.replace("/(cr)");
+      else router.replace("/(student)");
     } catch (e: any) {
       setError(e.message || "Login failed");
     } finally {
@@ -169,18 +175,20 @@ export default function LoginScreen() {
               />
             </View>
 
-            <View style={styles.field}>
-              <MaterialCommunityIcons name="lock" size={20} color={colors.muted} />
-              <TextInput
-                testID="login-password-input"
-                placeholder="Password"
-                placeholderTextColor={colors.muted}
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-                style={styles.input}
-              />
-            </View>
+            {role === "admin" ? (
+              <View style={styles.field}>
+                <MaterialCommunityIcons name="lock" size={20} color={colors.muted} />
+                <TextInput
+                  testID="login-password-input"
+                  placeholder="Password"
+                  placeholderTextColor={colors.muted}
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry
+                  style={styles.input}
+                />
+              </View>
+            ) : null}
 
             {error && (
               <Text style={styles.error} testID="login-error">
@@ -216,7 +224,7 @@ export default function LoginScreen() {
               <Text style={styles.hintText}>
                 {role === "admin"
                   ? "Default admin: admin / admin123"
-                  : "Use your Student ID + password from admin"}
+                  : "Just enter your Student ID — no password needed"}
               </Text>
             </View>
           </View>

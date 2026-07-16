@@ -84,15 +84,21 @@ async def require_admin(u=Depends(get_current_user)):
 
 
 async def require_student(u=Depends(get_current_user)):
-    if u["role"] != "student":
+    if u["role"] not in ("student", "cr"):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Student only")
+    return u
+
+
+async def require_admin_or_cr(u=Depends(get_current_user)):
+    if u["role"] not in ("admin", "cr"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Admin or CR only")
     return u
 
 
 # ==================== Models ====================
 class LoginStudentReq(BaseModel):
     student_id: str
-    password: str
+    password: Optional[str] = None  # optional now, not enforced
 
 
 class LoginAdminReq(BaseModel):
@@ -114,7 +120,9 @@ class StudentCreate(BaseModel):
     course: Optional[str] = "B.Tech CSE"
     semester: Optional[int] = 1
     phone: Optional[str] = None
-    password: str = "student123"
+    password: str = "student123"  # legacy, no longer required for login
+    is_cr: Optional[bool] = False  # Class Representative flag
+    cr_role: Optional[str] = None  # "CR" | "DC" | null
 
 
 class StudentUpdate(BaseModel):
@@ -231,15 +239,18 @@ async def notify_all_students(title: str, message: str, action_url: Optional[str
 # ==================== Auth ====================
 @api.post("/auth/student/login", response_model=TokenResp)
 async def login_student(body: LoginStudentReq):
+    # Passwordless login — student authenticated by Student ID only
     s = await db.students.find_one({"student_id": body.student_id})
-    if not s or not verify_password(body.password, s.get("password_hash", "")):
-        raise HTTPException(401, "Invalid Student ID or password")
-    tok = create_token(body.student_id, "student", s["id"])
-    return TokenResp(access_token=tok, role="student", user={
+    if not s:
+        raise HTTPException(401, "Student ID not found")
+    role = "cr" if s.get("is_cr") else "student"
+    tok = create_token(body.student_id, role, s["id"])
+    return TokenResp(access_token=tok, role=role, user={
         "id": s["id"], "student_id": s["student_id"], "name": s["name"],
         "course": s.get("course"), "semester": s.get("semester"),
         "email": s.get("email"), "phone": s.get("phone"),
         "photo_base64": s.get("photo_base64"),
+        "is_cr": bool(s.get("is_cr")), "cr_role": s.get("cr_role"),
     })
 
 
@@ -305,11 +316,27 @@ async def create_student(body: StudentCreate, u=Depends(require_admin)):
         "phone": body.phone,
         "photo_base64": None,
         "password_hash": hash_password(body.password),
+        "is_cr": bool(body.is_cr),
+        "cr_role": body.cr_role,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     await db.students.insert_one(doc)
     doc.pop("_id", None)
     doc.pop("password_hash", None)
+    return doc
+
+
+@api.put("/students/{student_id}/cr")
+async def toggle_cr(student_id: str, body: dict, u=Depends(require_admin)):
+    is_cr = bool(body.get("is_cr", False))
+    cr_role = body.get("cr_role") or ("CR" if is_cr else None)
+    res = await db.students.update_one(
+        {"student_id": student_id},
+        {"$set": {"is_cr": is_cr, "cr_role": cr_role}},
+    )
+    if res.matched_count == 0:
+        raise HTTPException(404, "Student not found")
+    doc = await db.students.find_one({"student_id": student_id}, {"_id": 0, "password_hash": 0})
     return doc
 
 
@@ -363,7 +390,7 @@ async def list_notices(u=Depends(get_current_user)):
 
 
 @api.post("/notices")
-async def create_notice(body: NoticeCreate, u=Depends(require_admin)):
+async def create_notice(body: NoticeCreate, u=Depends(require_admin_or_cr)):
     doc = {
         "id": str(uuid.uuid4()),
         **body.model_dump(),
@@ -429,7 +456,7 @@ async def list_events(u=Depends(get_current_user)):
 
 
 @api.post("/events")
-async def create_event(body: EventCreate, u=Depends(require_admin)):
+async def create_event(body: EventCreate, u=Depends(require_admin_or_cr)):
     doc = {
         "id": str(uuid.uuid4()),
         **body.model_dump(),
@@ -516,11 +543,42 @@ async def del_exam(eid: str, u=Depends(require_admin)):
 
 # ==================== Attendance ====================
 @api.post("/attendance")
-async def mark_attendance(body: AttendanceMark, u=Depends(require_admin)):
-    doc = {"id": str(uuid.uuid4()), **body.model_dump()}
+async def mark_attendance(body: AttendanceMark, u=Depends(require_admin_or_cr)):
+    doc = {"id": str(uuid.uuid4()), **body.model_dump(),
+           "marked_by": u["sub"], "marked_at": datetime.now(timezone.utc).isoformat()}
     await db.attendance.insert_one(doc)
     doc.pop("_id", None)
     return doc
+
+
+class BulkAttendance(BaseModel):
+    subject: str
+    date: str
+    entries: List[dict]  # [{student_id, present}]
+
+
+@api.post("/attendance/bulk")
+async def mark_attendance_bulk(body: BulkAttendance, u=Depends(require_admin_or_cr)):
+    if not body.entries:
+        return {"created": 0}
+    now = datetime.now(timezone.utc).isoformat()
+    docs = []
+    for e in body.entries:
+        sid = e.get("student_id")
+        if not sid:
+            continue
+        docs.append({
+            "id": str(uuid.uuid4()),
+            "student_id": sid,
+            "subject": body.subject,
+            "date": body.date,
+            "present": bool(e.get("present")),
+            "marked_by": u["sub"],
+            "marked_at": now,
+        })
+    if docs:
+        await db.attendance.insert_many(docs)
+    return {"created": len(docs)}
 
 
 @api.get("/attendance")

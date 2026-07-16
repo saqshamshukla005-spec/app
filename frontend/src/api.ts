@@ -132,8 +132,12 @@ export const api = {
 
   // Attendance
   markAttendance: (body: any) => request("/attendance", { method: "POST", body }),
+  markAttendanceBulk: (body: { subject: string; date: string; entries: { student_id: string; present: boolean }[] }) =>
+    request("/attendance/bulk", { method: "POST", body }),
   attendanceSummary: (student_id?: string) =>
     request(`/attendance/summary${student_id ? `?student_id=${student_id}` : ""}`),
+  toggleCR: (student_id: string, body: { is_cr: boolean; cr_role?: string | null }) =>
+    request(`/students/${student_id}/cr`, { method: "PUT", body }),
 
   // Results
   listResults: () => request("/results"),

@@ -23,6 +23,7 @@ export default function AdminDashboard() {
   const logout = async () => { await clearSession(); router.replace("/"); };
 
   const modules: { icon: any; label: string; entity: string; color?: string }[] = [
+    { icon: "clipboard-check", label: "Mark Attendance", entity: "__attendance" },
     { icon: "account-multiple", label: "Students", entity: "students" },
     { icon: "human-male-board", label: "Teachers", entity: "teachers" },
     { icon: "bullhorn", label: "Notices", entity: "notices" },
@@ -31,6 +32,7 @@ export default function AdminDashboard() {
     { icon: "calendar-clock", label: "Timetable", entity: "timetable" },
     { icon: "clipboard-text", label: "Assignments", entity: "assignments" },
     { icon: "chart-line", label: "Results", entity: "results" },
+    { icon: "star-circle", label: "Assign CR", entity: "__cr" },
   ];
 
   return (
@@ -71,7 +73,11 @@ export default function AdminDashboard() {
               testID={`admin-tile-${m.entity}`}
               icon={m.icon}
               label={m.label}
-              onPress={() => router.push({ pathname: "/(admin)/manage", params: { entity: m.entity } })}
+              onPress={() => {
+                if (m.entity === "__attendance") router.push("/(admin)/attendance-mark");
+                else if (m.entity === "__cr") router.push("/(admin)/assign-cr");
+                else router.push({ pathname: "/(admin)/manage", params: { entity: m.entity } });
+              }}
             />
           ))}
         </View>

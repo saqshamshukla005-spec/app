@@ -50,7 +50,6 @@ const configs: Record<string, EntityCfg> = {
       { key: "course", label: "Course", placeholder: "B.Tech CSE" },
       { key: "semester", label: "Semester", type: "number" },
       { key: "phone", label: "Phone" },
-      { key: "password", label: "Password", placeholder: "student123" },
     ],
     list: () => api.listStudents() as any,
     create: (b) => api.createStudent(b),
