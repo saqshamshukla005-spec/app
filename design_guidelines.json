@@ -1,0 +1,203 @@
+{
+  "app_name": "ClassHub",
+  "personality": "2 Material You / Expressive LIGHT or DARK (Professional Variant)",
+  "personality_one_liner": "A structured, trustworthy, and modern college management system utilizing Material Design 3 principles with a professional blue and white palette.",
+  "color": {
+    "surface": "#F8F9FA",
+    "onSurface": "#111827",
+    "surfaceSecondary": "#FFFFFF",
+    "onSurfaceSecondary": "#1F2937",
+    "surfaceTertiary": "#EDF2F7",
+    "onSurfaceTertiary": "#374151",
+    "surfaceInverse": "#111827",
+    "onSurfaceInverse": "#F9FAFB",
+    "brand": "#0F52BA",
+    "brandPrimary": "#0F52BA",
+    "onBrandPrimary": "#FFFFFF",
+    "brandSecondary": "#E1EFFE",
+    "onBrandSecondary": "#1E40AF",
+    "brandTertiary": "#DBEAFE",
+    "onBrandTertiary": "#1E3A8A",
+    "success": "#10B981",
+    "onSuccess": "#FFFFFF",
+    "warning": "#F59E0B",
+    "onWarning": "#FFFFFF",
+    "error": "#EF4444",
+    "onError": "#FFFFFF",
+    "info": "#3B82F6",
+    "onInfo": "#FFFFFF",
+    "border": "#E5E7EB",
+    "borderStrong": "#9CA3AF",
+    "divider": "#F3F4F6",
+    "dark": {
+      "surface": "#0B1120",
+      "onSurface": "#F9FAFB",
+      "surfaceSecondary": "#131B2F",
+      "onSurfaceSecondary": "#F3F4F6",
+      "surfaceTertiary": "#1F2937",
+      "onSurfaceTertiary": "#D1D5DB",
+      "surfaceInverse": "#F9FAFB",
+      "onSurfaceInverse": "#111827",
+      "brand": "#3B82F6",
+      "brandPrimary": "#3B82F6",
+      "onBrandPrimary": "#FFFFFF",
+      "brandSecondary": "#1E3A8A",
+      "onBrandSecondary": "#DBEAFE",
+      "brandTertiary": "#1D4ED8",
+      "onBrandTertiary": "#EFF6FF",
+      "success": "#059669",
+      "onSuccess": "#FFFFFF",
+      "warning": "#D97706",
+      "onWarning": "#FFFFFF",
+      "error": "#DC2626",
+      "onError": "#FFFFFF",
+      "info": "#60A5FA",
+      "onInfo": "#000000",
+      "border": "#374151",
+      "borderStrong": "#6B7280",
+      "divider": "#1F2937"
+    }
+  },
+  "typography": {
+    "displayFontFamily": "Plus Jakarta Sans",
+    "textFontFamily": "Geist",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Use generous padding around content. Avoid dense layouts unless it's the admin metrics dashboard. Form inputs and buttons need proper breathing room.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 6,
+    "md": 12,
+    "lg": 20,
+    "pill": 999
+  },
+  "shadow_tier": "1",
+  "navigation": "bottom_tabs",
+  "icon_set": "MaterialCommunityIcons",
+  "glassmorphism": {
+    "enabled": "true",
+    "do's": [
+      "Apply frosted glass overlay to the sticky header in timetables/dashboards over scrolling content.",
+      "Apply glass effect on the bottom tab bar.",
+      "Use blur on floating action buttons (FABs)."
+    ],
+    "dont's": [
+      "Never blur body text regions or form fields.",
+      "Do not use glass effects on standard list items."
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "haptics": {
+    "events": {
+      "primary_button_press": "impactLight",
+      "tab_switch": "selection",
+      "card_tap": "impactLight",
+      "toggle_switch": "impactMedium"
+    }
+  },
+  "screens": [
+    {
+      "name": "Login",
+      "purpose": "Role-based authentication portal for both Students and Admins.",
+      "states": {
+        "loading": "Centered spinner on the primary login CTA.",
+        "empty": "N/A",
+        "error": "Readable inline error message below the input fields with a Retry button."
+      },
+      "layout": "Top half: Hero image of university campus with a dark-to-transparent vertical scrim and the ClassHub logo overlay. Bottom half: Floating Material 3 Card (surfaceSecondary, shadow tier 1, negative top margin to overlap the hero image) containing segmented control for Student/Admin, ID & Password inputs, and Login CTA. The CTA is sticky at the bottom for accessibility."
+    },
+    {
+      "name": "StudentDashboard",
+      "purpose": "A central hub for students to view quick stats, upcoming classes, and navigate to key features.",
+      "states": {
+        "loading": "Skeleton loaders matching the 2x4 grid and class cards.",
+        "empty": "N/A",
+        "error": "Error message with a full-screen retry state."
+      },
+      "layout": "Top section: Welcome header with user avatar. Below it, a hero card showing overall attendance percentage with a gradient background (brandTertiary to surfaceSecondary). Middle section: A clean 2x4 icon grid (using brandTertiary tinted rounded squares) for quick navigation to Profile, Notes, Notices, Events, Timetable, Assignments, Exams, and Results. Bottom section: A horizontal scroll of 'Upcoming Classes' cards."
+    },
+    {
+      "name": "AdminDashboard",
+      "purpose": "A compact overview page for admins to track college metrics and manage data.",
+      "states": {
+        "loading": "Skeleton blocks for stat cards and list items.",
+        "empty": "Illustration indicating 'No recent activities' if the dashboard is new.",
+        "error": "Error banner with refresh button."
+      },
+      "layout": "Header with Admin Profile and Search icon. Immediately below, a 2x2 grid of colored stat cards (Total Students, Total Teachers, Active Notices, Pending Assignments). The rest of the screen is a vertical list of 'Recent Activity' or 'Latest Notices' using standard M3 list rows with leading icons and trailing action chips (e.g., 'Edit' or 'View'). FAB at the bottom right to quickly 'Add Notice/Event'."
+    },
+    {
+      "name": "Timetable",
+      "purpose": "Displays the weekly class schedule using a block-scheduling layout.",
+      "states": {
+        "loading": "Skeleton vertical list items representing time blocks.",
+        "empty": "Illustration of an empty calendar with text 'No classes scheduled for today'.",
+        "error": "Retry connection prompt to fetch schedule."
+      },
+      "layout": "Sticky glassmorphism header containing a Material 3 Top Tab bar (Mon, Tue, Wed, Thu, Fri). The main scrollable area contains a vertical list of M3 Cards for each class block. Each card displays time on the left (e.g., 09:00 AM) and Subject + Room details on the right with a subtle brand-tinted left border to indicate active status."
+    },
+    {
+      "name": "Notes",
+      "purpose": "A repository for students to view and download study materials (PDFs).",
+      "states": {
+        "loading": "List of skeleton items with placeholder download chips.",
+        "empty": "Illustration of empty folders with 'No notes uploaded yet'.",
+        "error": "Error message with retry."
+      },
+      "layout": "A search bar at the top to filter subjects. Followed by a vertically scrolling list. Each item is an M3 surfaceSecondary row with a PDF icon inside a brandTertiary container, Title, Date, and two trailing chips/buttons: 'View' and 'Download'."
+    }
+  ],
+  "images": {
+    "login_hero": {
+      "url": "https://images.pexels.com/photos/27907978/pexels-photo-27907978.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "dark": "https://images.pexels.com/photos/31656148/pexels-photo-31656148.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "alt": "Modern university campus building"
+    },
+    "student_dashboard_hero": {
+      "url": "https://images.pexels.com/photos/16420237/pexels-photo-16420237.jpeg",
+      "dark": "https://images.pexels.com/photos/16420237/pexels-photo-16420237.jpeg",
+      "alt": "Student studying in library with laptop"
+    },
+    "abstract_background": {
+      "url": "https://images.unsplash.com/photo-1737804719062-dca568634582",
+      "dark": "https://images.unsplash.com/photo-1737804719062-dca568634582",
+      "alt": "Abstract blue white geometric technology"
+    }
+  },
+  "instructions_to_main_agent": [
+    "CRITICAL: Adhere to the 'Blue & White' Material Design 3 theme. Do NOT use purple, violet, indigo, or any other unauthorized hues.",
+    "Always apply a vertical gradient scrim (top -> bottom, transparent to ≥70% surfaceInverse) behind any text overlaying images (e.g., Login Hero).",
+    "Use expo-blur (or expo-glass-effect on iOS) for elevated navigation structures like the bottom tab bar and sticky timetable tabs.",
+    "Ensure touch targets for lists, cards, and M3 chips are at least 44x44pt.",
+    "For the 2x4 dashboard grid in the Student Dashboard, use 'brandTertiary' tinted rounded rectangles to house the MaterialCommunityIcons.",
+    "Admin Dashboard should use a compact 2x2 stat card grid at the top to display key metrics (Students, Teachers, Notices, Events).",
+    "Timetable MUST use horizontal top tabs for Days (Mon-Fri) and display a vertical list of Material 3 Cards for the class blocks.",
+    "Ensure the QR Code on the Profile screen is clearly legible with a white background backing the QR module itself even in dark mode.",
+    "Do NOT use `TouchableOpacity`; use `Pressable` with hitSlop and wire up the defined haptics for interactive elements."
+  ]
+}
